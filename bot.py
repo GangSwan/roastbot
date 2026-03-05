@@ -65,36 +65,37 @@ async def on_ready():
 
 
 
-@bot.tree.command(name="join", description="Join your voice channel")
+@bot.tree.command(name="join", description="Join your current voice channel")
 async def join(interaction: discord.Interaction):
+    await interaction.response.defer(ephemeral=True)
 
-    guild = interaction.guild
-    await interaction.response.defer()
-
-    if guild is None:
-        await interaction.followup.send("Use this in a server.", ephemeral=True)
+    if interaction.guild is None:
+        await interaction.followup.send("Run this in a server, not DMs.", ephemeral=True)
         return
 
-    channels = await guild.fetch_channels()
+    member = interaction.user
+    if not isinstance(member, discord.Member):
+        await interaction.followup.send("Couldn't read your member context.", ephemeral=True)
+        return
 
-    target = None
-    for ch in channels:
-        if isinstance(ch, (discord.VoiceChannel, discord.StageChannel)):
-            if any(m.id == interaction.user.id for m in ch.members):
-                target = ch
-                break
-
-    if target is None:
+    # This uses cached voice state; no REST calls.
+    if not member.voice or not member.voice.channel:
         await interaction.followup.send("Join a voice channel first.", ephemeral=True)
         return
 
-    vc = guild.voice_client
-    if vc:
-        await vc.move_to(target)
-    else:
-        await target.connect()
+    channel = member.voice.channel
 
-    await interaction.followup.send(f"Joined **{target.name}**")
+    try:
+        vc = interaction.guild.voice_client
+        if vc and vc.is_connected():
+            await vc.move_to(channel)
+        else:
+            await channel.connect()
+
+        await interaction.followup.send(f"Joined **{channel.name}**.", ephemeral=True)
+    except Exception as e:
+        await interaction.followup.send(f"Couldn't join: {e}", ephemeral=True)
+
 
 
 @bot.tree.command(name="roast", description="Roast the user with AI")
