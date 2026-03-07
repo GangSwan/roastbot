@@ -9,12 +9,14 @@ __pycache__/
 .venv/
 venv/
 env/
+.venv_pycord
+.venv-recv
 
 # Audio / runtime files
 temp_audio/
 tts_cache/
 recordings/
-
+vosk-model-small-en-us-0.15
 # Logs
 *.log
 
@@ -27,3 +29,5 @@ build/
 .vscode/
 .idea/
 .DS_Store
+roast.mp3
+
