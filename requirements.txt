@@ -1,0 +1,5 @@
+disnake[voice]
+dave.py
+edge-tts
+python-dotenv
+PyNaCl

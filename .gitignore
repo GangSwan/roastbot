@@ -10,6 +10,14 @@ __pycache__/
 venv/
 env/
 
+# Audio / runtime files
+temp_audio/
+tts_cache/
+recordings/
+
+# Logs
+*.log
+
 # Build artifacts
 dist/
 build/
